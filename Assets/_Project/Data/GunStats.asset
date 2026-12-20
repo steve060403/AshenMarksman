@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c01fb494eecc6554a9c56d270d904d53, type: 3}
+  m_Name: GunStats
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.GunStatsSO
+  magSize: 8
+  fireInterval: 0.12
+  reloadTime: 1.05
+  emptyClickDelay: 0.25
+  reloadStageTimes:
+  - 0
+  - 0.42
+  - 0.8
+  - 0.9
+  recoilKick: 0.11
+  awakenRecoilKick: 0.15
+  muzzleRise: 0.16
+  awakenMuzzleRise: 0.22
+  recoilReturn: 18
+  riseReturn: 16
+  shotShake: 0.04
+  awakenShotShake: 0.07
+  tracerWidth: 0.045
+  awakenTracerWidth: 0.081
+  tracerLife: 0.09
+  muzzleFlashSize: 0.22
+  casingSpeedX: {x: 0.9, y: 1.7}
+  casingSpeedY: {x: 2.6, y: 3.6}
