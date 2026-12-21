@@ -111,6 +111,16 @@ namespace Ashen
                  .ScaleTo(Vector3.one * size);
         }
 
+        /// 연기 한 덩이: 천천히 떠가며 커지고 옅어진다 (시판 smoke: 반지름 +14px/s, 알파 -0.05/s).
+        /// radius·vel·grow는 월드 유닛. order는 거상 뒤/바닥 앞 등 그릴 층.
+        public void Puff(Vector2 pos, float radius, Color color, Vector2 vel, float growPerSec, float life, int order)
+        {
+            float d = radius * 2f, d1 = (radius + growPerSec * life) * 2f;
+            Get().Setup(circle, pos, 0f, new Vector3(d, d, 1f), color, life, order)
+                 .Move(vel, 0f, 0f)
+                 .ScaleTo(new Vector3(d1, d1, 1f));
+        }
+
         public void Ghost(SpriteRenderer src, Color color, float life)
         {
             var t = src.transform;

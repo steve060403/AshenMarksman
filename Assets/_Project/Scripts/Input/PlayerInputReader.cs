@@ -8,12 +8,17 @@ namespace Ashen
     {
         InputAction move, jump, dash, fire, reload, awaken, point;
 
-        public float Move => move.ReadValue<float>();
-        public bool JumpPressed => jump.WasPressedThisFrame();
-        public bool DashPressed => dash.WasPressedThisFrame();
-        public bool FireHeld => fire.IsPressed();
-        public bool ReloadPressed => reload.WasPressedThisFrame();
-        public bool AwakenPressed => awaken.WasPressedThisFrame();
+        /// 연출/메뉴 중 조작 잠금. 조준(마우스 위치)만 계속 읽힌다.
+        public bool Blocked { get; set; }
+
+        public float Move => Blocked ? 0f : move.ReadValue<float>();
+        public bool JumpPressed => !Blocked && jump.WasPressedThisFrame();
+        public bool DashPressed => !Blocked && dash.WasPressedThisFrame();
+        /// UI 버튼 위 클릭 등 사격만 막을 때 (이동은 유지)
+        public bool FireSuppressed { get; set; }
+        public bool FireHeld => !Blocked && !FireSuppressed && fire.IsPressed();
+        public bool ReloadPressed => !Blocked && reload.WasPressedThisFrame();
+        public bool AwakenPressed => !Blocked && awaken.WasPressedThisFrame();
         public Vector2 AimScreen => point.ReadValue<Vector2>();
 
         void Awake()

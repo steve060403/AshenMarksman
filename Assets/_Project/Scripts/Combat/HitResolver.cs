@@ -49,9 +49,9 @@ namespace Ashen
             info.damage = damageTable.Compute(hb.kind, awakenMult, hb.Owner.IsGroggy);
             info.feedbackScale = HitFeedback.Instance ? HitFeedback.Instance.NextScale(hb) : 1f;
 
-            hb.Owner.TakeHit(info);
+            info.damage = hb.Owner.TakeHit(info);
             if (HitFeedback.Instance) HitFeedback.Instance.Play(info, awakenMult > 1f);
-            if (DamageNumbers.Instance) DamageNumbers.Instance.Show(info);
+            if (DamageNumbers.Instance && info.damage > 0f) DamageNumbers.Instance.Show(info);
             return true;
         }
     }

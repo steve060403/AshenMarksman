@@ -111,6 +111,27 @@ namespace Ashen
             lastVy = v.y;
         }
 
+        /// 보스 공격 등에 맞아 튕겨 나감 (월드 유닛/초). null인 축은 그대로 둔다.
+        public void Knockback(float? vx, float? vy)
+        {
+            if (!rb) return;
+            var v = rb.linearVelocity;
+            if (vx.HasValue) v.x = vx.Value;
+            if (vy.HasValue) v.y = vy.Value;
+            rb.linearVelocity = v;
+            if (vy.HasValue && vy.Value > 0f) Grounded = false;
+        }
+
+        /// 가로 위치를 강제로 옮김 (박힌 주먹에서 밀어내기 등)
+        public void SetX(float x)
+        {
+            if (!rb) return;
+            var p = rb.position;
+            p.x = x;
+            rb.position = p;
+            transform.position = new Vector3(x, transform.position.y, transform.position.z);
+        }
+
         void DoJump(ref Vector2 v)
         {
             v.y = stats.jumpSpeed;

@@ -27,6 +27,11 @@ namespace Ashen
         public int MagSize => stats.magSize;
         public bool Reloading { get; private set; }
         public float ReloadProgress => Reloading ? reloadTimer / stats.reloadTime : 0f;
+        /// 장전 시작 후 지난 시간 (초)
+        public float ReloadElapsed => Reloading ? reloadTimer : 0f;
+        /// 반동으로 총이 뒤로 밀린 거리 (유닛) / 총구가 들린 각도 (라디안). 그림용
+        public float Recoil => recoil;
+        public float Rise => rise;
 
         /// 효과음 연결용 훅 (6단계에서 사운드 붙일 때 사용)
         public event Action<bool> Fired;          // 각성 여부
@@ -95,9 +100,11 @@ namespace Ashen
             Vector2 from = muzzle ? (Vector2)muzzle.position : (Vector2)transform.position;
             Vector2 to = aim.WorldPoint;
 
-            bool hit = HitResolver.Instance.Shoot(from, to, am, out var info);
+            HitInfo info = default;
+            bool hit = HitResolver.Instance && HitResolver.Instance.Shoot(from, to, am, out info);
 
             var fx = FxManager.Instance;
+            if (!hit) to = ExtendMiss(from, to, fx);
             if (fx)
             {
                 float ang = pivot ? pivot.eulerAngles.z : 0f;
@@ -117,6 +124,22 @@ namespace Ashen
                 aim.Marker(info.IsWeakPoint);
                 Hit?.Invoke(info);
             }
+        }
+
+        /// 시판: 빗나가면 탄도를 15유닛까지 늘리고, 아래로 향하면 바닥에서 멈추며 먼지가 튄다.
+        static Vector2 ExtendMiss(Vector2 from, Vector2 to, FxManager fx)
+        {
+            Vector2 d = to - from;
+            float l = d.magnitude;
+            if (l < 1e-4f) return to;
+            d /= l;
+            float t = 15f;
+            float floor = fx ? fx.FloorY : float.NegativeInfinity;
+            if (d.y < 0f && fx) t = Mathf.Min(t, (from.y - floor) / -d.y);
+            Vector2 end = from + d * t;
+            if (fx && end.y <= floor + 0.01f)
+                fx.Burst(new Vector2(end.x, floor), Vector2.up, 4, new Color(0.33f, 0.33f, 0.33f), 0.6f, 2f, 0.035f, 0.6f, 7f, false, 1f);
+            return end;
         }
 
         void StartReload()

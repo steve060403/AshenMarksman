@@ -18,8 +18,13 @@ namespace Ashen
         public float Max => stats.maxHp;
         public bool GodMode { get; set; }
         public bool IsInvulnerable => GodMode || invulnTimer > 0f || (motor && motor.IsDashInvulnerable);
+        /// 피격 후 무적 중 (깜빡임 표시용)
+        public bool HurtInvulnerable => invulnTimer > 0f;
+        public bool IsDead => Current <= 0f;
 
         public event Action<float> Damaged;
+        /// HP가 0이 된 순간 한 번 (구독자가 없어도 무관)
+        public event Action Died;
 
         void Awake()
         {
@@ -39,6 +44,7 @@ namespace Ashen
             if (FxManager.Instance) FxManager.Instance.Burst((Vector2)transform.position + Vector2.up * 0.06f, Vector2.zero, 14,
                                                              new Color(0.81f, 0.81f, 0.81f), 1f, 3.8f, 0.04f, 0.55f, 9f, false);
             Damaged?.Invoke(amount);
+            if (Current <= 0f) Died?.Invoke();
             return true;
         }
 

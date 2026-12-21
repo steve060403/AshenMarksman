@@ -41,7 +41,7 @@ namespace Ashen
             for (int i = 0; i < flashTargets.Length; i++) baseColors[i] = flashTargets[i].color;
         }
 
-        public void TakeHit(in HitInfo hit)
+        public float TakeHit(in HitInfo hit)
         {
             TotalDamage += hit.damage;
             HitCount++;
@@ -52,6 +52,7 @@ namespace Ashen
             // 맞은 방향으로 기울어짐
             float dir = hit.direction.x >= 0f ? -1f : 1f;
             wobbleVel += dir * wobbleDegPerHit * (hit.IsWeakPoint ? 2f * hit.feedbackScale : 1f) * 10f;
+            return hit.damage;
         }
 
         public void Flash(float strength)

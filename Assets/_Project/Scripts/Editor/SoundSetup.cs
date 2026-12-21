@@ -161,6 +161,55 @@ namespace Ashen.EditorTools
                 Debug.LogWarning("[Ashen] 효과음 파일이 없어 비워 둔 칸 (소리 없이 동작): " + string.Join(", ", missing.Distinct()));
         }
 
+        /// 거상 효과음 (시판 sfx.*). LaserCharge 음원은 1.4초라 실제 충전 시간에 맞춰 피치를 바꾼다.
+        static readonly (BossSfxId id, string cue, float nominal)[] BossMap =
+        {
+            (BossSfxId.Volley, "sfx_boss_shot", 0f),
+            (BossSfxId.CoreSpawn, "sfx_core_spawn", 0f),
+            (BossSfxId.LaserCharge, "sfx_laser_charge", 1.4f),
+            (BossSfxId.LaserFire, "sfx_laser_fire", 0f),
+            (BossSfxId.Groggy, "sfx_boss_groggy", 0f),
+            (BossSfxId.Rumble, "sfx_rumble", 0f),
+            (BossSfxId.Roar, "sfx_boss_roar", 0f),
+            (BossSfxId.Slam, "sfx_slam", 0f),
+            (BossSfxId.Clap, "sfx_clap", 0f),
+            (BossSfxId.Whoosh, "sfx_whoosh", 0f),
+            (BossSfxId.HatchOpen, "sfx_hatch_open", 0f),
+            (BossSfxId.MissileLaunch, "sfx_missile_launch", 0f),
+            (BossSfxId.MissileBoom, "sfx_missile_boom", 0f),
+            (BossSfxId.Win, "sfx_win", 0f),
+            (BossSfxId.Lose, "sfx_lose", 0f),
+        };
+
+        /// host에 BossSfx를 붙이고 거상/게임과 큐를 연결한다.
+        public static void WireBoss(GameObject host, ColossusBoss boss, BossFightGame game, Dictionary<string, SfxCue> cues, bool overwrite)
+        {
+            if (!host) return;
+            var sfx = host.GetComponent<BossSfx>();
+            if (!sfx) sfx = Undo.AddComponent<BossSfx>(host);
+            var so = new SerializedObject(sfx);
+            so.FindProperty("boss").objectReferenceValue = boss;
+            so.FindProperty("game").objectReferenceValue = game;
+            var arr = so.FindProperty("cues");
+            var missing = new List<string>();
+            if (overwrite || arr.arraySize == 0)
+            {
+                arr.arraySize = BossMap.Length;
+                for (int i = 0; i < BossMap.Length; i++)
+                {
+                    var el = arr.GetArrayElementAtIndex(i);
+                    el.FindPropertyRelative("id").enumValueIndex = (int)BossMap[i].id;
+                    cues.TryGetValue(BossMap[i].cue, out var c);
+                    if (!c) missing.Add(BossMap[i].cue);
+                    el.FindPropertyRelative("cue").objectReferenceValue = c;
+                    el.FindPropertyRelative("nominalDuration").floatValue = BossMap[i].nominal;
+                }
+            }
+            so.ApplyModifiedProperties();
+            if (missing.Count > 0)
+                Debug.LogWarning("[Ashen] 보스 효과음 파일이 없어 비워 둔 칸 (소리 없이 동작): " + string.Join(", ", missing));
+        }
+
         // ---------- helpers ----------
 
         static readonly Regex VariantSuffix = new Regex(@"_\d+$");

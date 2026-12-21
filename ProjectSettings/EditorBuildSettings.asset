@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Proto_Dummy.unity
     guid: 07b0d23d783c93143965d68948e0f352
+  - enabled: 1
+    path: Assets/_Project/Scenes/Boss_Colossus.unity
+    guid: 1ef5c010dc01ebf47a66ca9946a9d542
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

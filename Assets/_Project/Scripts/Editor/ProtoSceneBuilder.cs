@@ -11,17 +11,17 @@ namespace Ashen.EditorTools
     /// 회색 상자 프로토타입 씬을 통째로 다시 만든다. (Data 에셋은 있으면 재사용하므로 수치 조정은 유지됨)
     public static class ProtoSceneBuilder
     {
-        const string Root = "Assets/_Project";
+        internal const string Root = "Assets/_Project";
         const string ScenePath = Root + "/Scenes/Proto_Dummy.unity";
-        const string UnlitMatPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+        internal const string UnlitMatPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 
-        const int LayerGround = 8, LayerPlayer = 9, LayerHurtbox = 10;
+        internal const int LayerGround = 8, LayerPlayer = 9, LayerHurtbox = 10;
         const float FloorY = -2.6f;
 
         static readonly Color Red = new Color32(0xFF, 0x2A, 0x2A, 0xFF);
 
-        static Material mat;
-        static Sprite square, circle;
+        internal static Material mat;
+        internal static Sprite square, circle;
 
         [MenuItem("Ashen/Build Proto_Dummy Scene")]
         public static void Build()
@@ -185,7 +185,7 @@ namespace Ashen.EditorTools
 
         // ================= helpers =================
 
-        static void EnsureFolders()
+        internal static void EnsureFolders()
         {
             foreach (var p in new[] { Root, Root + "/Scenes", Root + "/Data", Root + "/Art", Root + "/Art/Gen", Root + "/Prefabs" })
             {
@@ -195,7 +195,7 @@ namespace Ashen.EditorTools
             }
         }
 
-        static void EnsureLayers()
+        internal static void EnsureLayers()
         {
             var tm = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
             var layers = tm.FindProperty("layers");
@@ -212,7 +212,7 @@ namespace Ashen.EditorTools
             tm.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static Sprite EnsureSprite(string name, int size, bool round)
+        internal static Sprite EnsureSprite(string name, int size, bool round)
         {
             string path = $"{Root}/Art/Gen/{name}.png";
             if (!File.Exists(path))
@@ -257,7 +257,7 @@ namespace Ashen.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        static T EnsureAsset<T>(string name) where T : ScriptableObject
+        internal static T EnsureAsset<T>(string name) where T : ScriptableObject
         {
             string path = $"{Root}/Data/{name}.asset";
             var a = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -268,7 +268,7 @@ namespace Ashen.EditorTools
             return a;
         }
 
-        static PhysicsMaterial2D EnsurePhysicsMaterial()
+        internal static PhysicsMaterial2D EnsurePhysicsMaterial()
         {
             string path = $"{Root}/Data/NoFriction.physicsMaterial2D";
             var m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(path);
@@ -278,13 +278,13 @@ namespace Ashen.EditorTools
             return m;
         }
 
-        static SpriteRenderer Box(string name, Transform parent, Vector2 pos, Vector2 size, Color c, int order)
+        internal static SpriteRenderer Box(string name, Transform parent, Vector2 pos, Vector2 size, Color c, int order)
             => MakeSprite(name, parent, pos, new Vector3(size.x, size.y, 1f), c, order, square);
 
-        static SpriteRenderer Circle(string name, Transform parent, Vector2 pos, float diameter, Color c, int order)
+        internal static SpriteRenderer Circle(string name, Transform parent, Vector2 pos, float diameter, Color c, int order)
             => MakeSprite(name, parent, pos, new Vector3(diameter, diameter, 1f), c, order, circle);
 
-        static SpriteRenderer MakeSprite(string name, Transform parent, Vector2 pos, Vector3 scale, Color c, int order, Sprite sprite)
+        internal static SpriteRenderer MakeSprite(string name, Transform parent, Vector2 pos, Vector3 scale, Color c, int order, Sprite sprite)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -298,7 +298,7 @@ namespace Ashen.EditorTools
             return sr;
         }
 
-        static void AddHurtbox(GameObject go, HurtboxKind kind, bool round)
+        internal static void AddHurtbox(GameObject go, HurtboxKind kind, bool round)
         {
             go.layer = LayerHurtbox;
             Collider2D col = round ? go.AddComponent<CircleCollider2D>() : go.AddComponent<BoxCollider2D>();
@@ -306,14 +306,14 @@ namespace Ashen.EditorTools
             go.AddComponent<Hurtbox>().kind = kind;
         }
 
-        static SerializedProperty Prop(SerializedObject so, string field)
+        internal static SerializedProperty Prop(SerializedObject so, string field)
         {
             var p = so.FindProperty(field);
             if (p == null) Debug.LogError($"[Ashen] Field '{field}' not found on {so.targetObject.GetType().Name}");
             return p;
         }
 
-        static void Set(Object target, string field, Object value)
+        internal static void Set(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);
             var p = Prop(so, field); if (p == null) return;
@@ -322,7 +322,7 @@ namespace Ashen.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void SetInt(Object target, string field, int value)
+        internal static void SetInt(Object target, string field, int value)
         {
             var so = new SerializedObject(target);
             var p = Prop(so, field); if (p == null) return;
@@ -330,7 +330,7 @@ namespace Ashen.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void SetFloat(Object target, string field, float value)
+        internal static void SetFloat(Object target, string field, float value)
         {
             var so = new SerializedObject(target);
             var p = Prop(so, field); if (p == null) return;
@@ -338,7 +338,7 @@ namespace Ashen.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void SetArray(Object target, string field, Object[] values)
+        internal static void SetArray(Object target, string field, Object[] values)
         {
             var so = new SerializedObject(target);
             var p = Prop(so, field); if (p == null) return;
@@ -347,7 +347,7 @@ namespace Ashen.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void AddToBuildSettingsFirst(string path)
+        internal static void AddToBuildSettingsFirst(string path)
         {
             var list = EditorBuildSettings.scenes.Where(s => s.path != path).ToList();
             list.Insert(0, new EditorBuildSettingsScene(path, true));
