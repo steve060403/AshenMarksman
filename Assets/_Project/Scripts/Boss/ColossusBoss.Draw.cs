@@ -13,8 +13,7 @@ namespace Ashen
         [SerializeField] PolyCanvas missileLayer; // 미사일
         [SerializeField] PolyCanvas bulletLayer;  // 탄막, 낙석
 
-        float lift;
-        Color Sh(float n) => Px.Gray(Mathf.RoundToInt(Clamp(n + lift, 0f, 255f)));
+        float lift; // 피격 밝기 등 회색 값에 더하는 양 (0~255 단위)
         static Color Wa(float a) => new Color(1f, 1f, 1f, a);
         static Color Ba(float a) => new Color(0f, 0f, 0f, a);
         /// 시판 frameN%4<2 (60fps 기준 깜빡임)
@@ -27,15 +26,29 @@ namespace Ashen
                 FindPlayer();
                 Pose(0f);
             }
+            // 바깥 그림(스프라이트 리그)이 앞 주먹을 그리면: 그림자는 경고층, 코어·속도선은 미사일층(주먹 스프라이트 위)으로
+            bool ext = ExternalBodyArt;
             if (bodyLayer) { bodyLayer.Begin(); DrawColossus(bodyLayer); bodyLayer.End(); }
             if (warnLayer)
             {
                 warnLayer.Begin();
+                if (ext) DrawFF(warnLayer, shadow: true, fist: false, overlay: false);
                 DrawHandWarn(warnLayer); DrawMissileWarn(warnLayer); DrawWaves(warnLayer); DrawPatterns(warnLayer);
                 warnLayer.End();
             }
-            if (fistLayer) { fistLayer.Begin(); DrawFF(fistLayer); fistLayer.End(); }
-            if (missileLayer) { missileLayer.Begin(); DrawMissiles(missileLayer); missileLayer.End(); }
+            if (fistLayer)
+            {
+                fistLayer.Begin();
+                if (!ext) DrawFF(fistLayer, shadow: true, fist: true, overlay: true);
+                fistLayer.End();
+            }
+            if (missileLayer)
+            {
+                missileLayer.Begin();
+                if (ext) DrawFF(missileLayer, shadow: false, fist: false, overlay: true);
+                DrawMissiles(missileLayer);
+                missileLayer.End();
+            }
             if (bulletLayer) { bulletLayer.Begin(); DrawBullets(bulletLayer); bulletLayer.End(); }
         }
 
@@ -78,137 +91,13 @@ namespace Ashen
         };
         static readonly float[] Buf = new float[16];
 
-        static float[] Off(float[] src, float dy)
-        {
-            var r = new float[src.Length];
-            for (int i = 0; i < src.Length; i += 2) { r[i] = src[i]; r[i + 1] = src[i + 1] + dy; }
-            return r;
-        }
-
         // ---------- 거상 ----------
 
         void DrawColossus(PolyCanvas c)
         {
             if (dead && dying <= 0f) return;
-            float bx = 640f + sx;
             lift = hitT > 0f ? 45f * hitK : 0f;
-            c.Save();
-            if (dead)
-            {
-                c.Alpha = Clamp(dying / 1.6f, 0f, 1f);
-                c.Translate(Rand(-5f, 5f), Rand(-5f, 5f));
-            }
-            c.Translate(bx, 0f);
-
-            // 부서진 후광 판
-            for (int i = 0; i < 12; i++)
-            {
-                if (i == 3 || i == 8) continue;
-                float a0 = PI + i / 12f * PI + 0.03f, a1 = a0 + PI / 12f - 0.06f, r1 = 232f, r2 = 300f, cy = 205f + oy;
-                c.Poly(Sh(52), Mathf.Cos(a0) * r1, cy + Mathf.Sin(a0) * r1, Mathf.Cos(a0) * r2, cy + Mathf.Sin(a0) * r2,
-                       Mathf.Cos(a1) * r2, cy + Mathf.Sin(a1) * r2, Mathf.Cos(a1) * r1, cy + Mathf.Sin(a1) * r1);
-                float am = (a0 + a1) / 2f;
-                c.Circle(Mathf.Cos(am) * 266f, cy + Mathf.Sin(am) * 266f, 6f, Sh(26));
-            }
-            // 굴뚝
-            foreach (var p in Pipes)
-            {
-                float x0 = p[0], y0 = p[1], x1 = p[2], y1 = p[3], w = p[4];
-                float a = Mathf.Atan2(y1 - y0, x1 - x0), nx = -Mathf.Sin(a) * w / 2f, ny = Mathf.Cos(a) * w / 2f;
-                c.Poly(Sh(60), x0 + nx, y0 + ny + oy, x1 + nx, y1 + ny + oy, x1 - nx, y1 - ny + oy, x0 - nx, y0 - ny + oy);
-                c.Poly(Sh(84), x0 + nx * 0.2f, y0 + ny * 0.2f + oy, x1 + nx * 0.2f, y1 + ny * 0.2f + oy, x1 - nx, y1 - ny + oy, x0 - nx, y0 - ny + oy);
-                c.Save(); c.Translate(x1, y1 + oy); c.Rotate(a + PI / 2f);
-                c.Ellipse(0f, 0f, w / 2f, w / 5f, 0f, Sh(110));
-                c.Ellipse(0f, 1f, w / 2f - 6f, w / 5f - 3f, 0f, Sh(22));
-                c.Restore();
-            }
-            // 팔 (뒤)
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float lf = Mathf.Min(hl[s < 0 ? 0 : 1], 200f);
-                c.Poly(Sh(s < 0 ? 58 : 50), s, oy, new[] { 360f, 320f, 470f, 290f, 540f, 430f - lf, 420f, 470f - lf * 0.6f });
-                c.Poly(Sh(s < 0 ? 74 : 66), s, oy, Arm1);
-            }
-            // 몸통
-            c.Poly(Sh(62), 1f, oy, Torso0);
-            c.Poly(Sh(92), 1f, oy, Torso1);
-            c.Poly(Sh(118), 1f, oy, Torso2);
-            c.Poly(Sh(80), 1f, oy, Torso3);
-            c.Poly(Sh(100), 1f, oy, Torso4);
-            c.Poly(Sh(70), 1f, oy, Torso5);
-            c.Line(0f, 400f + oy, 0f, 540f + oy, 3f, Sh(40));
-            c.Line(-120f, 450f + oy, 120f, 450f + oy, 3f, Sh(40));
-            c.Line(0f, 228f + oy, -6f, 380f + oy, 2f, Sh(122));
-            for (int i = 0; i < 7; i++) c.Circle(-170f + i * 57f, 226f + oy + Mathf.Abs(i - 3) * 4f, 7f, Sh(34));
-            if (phase == 2)
-            {
-                var lc = new Color(245f / 255f, 245f / 255f, 245f / 255f, 0.55f + 0.35f * Mathf.Sin(t * 6f));
-                foreach (var l in BodyCracks)
-                {
-                    var pts = Off(l, oy);
-                    c.Polyline(pts, 9f, new Color(1f, 1f, 1f, lc.a * 0.12f), round: true); // 은은한 빛
-                    c.Polyline(pts, 3f, lc, round: true);
-                }
-            }
-            // 가슴 미사일 발사구 (2페이즈): 닫힌 장갑판 → 열리면 검은 구멍
-            if (phase == 2)
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    float hx = s * 110f, hyy = 292f + oy, o = hatch;
-                    c.Poly(Sh(38), hx - 38f, hyy - 30f, hx + 38f, hyy - 30f, hx + 44f, hyy + 28f, hx - 44f, hyy + 28f);
-                    c.Rect(hx - 30f, hyy - 22f, 60f, 42f, Px.Hex("#050505"));
-                    if (o > 0.05f) c.Rect(hx - 30f, hyy - 22f, 60f, 42f, new Color(1f, 42f / 255f, 42f / 255f, 0.25f * o));
-                    float py = hyy - 22f - o * 46f;
-                    c.Poly(Sh(s < 0 ? 132 : 112), hx - 34f, py, hx + 34f, py, hx + 34f, py + 44f, hx - 34f, py + 44f);
-                    c.Line(hx - 26f, py + 15f, hx + 26f, py + 15f, 2f, Sh(48));
-                    c.Line(hx - 26f, py + 29f, hx + 26f, py + 29f, 2f, Sh(48));
-                }
-            // 어깨 바위
-            for (int s = -1; s <= 1; s += 2)
-            {
-                int d = s < 0 ? 12 : 0;
-                c.Poly(Sh(70 + d), s, oy, Sh0);
-                c.Poly(Sh(120 + d), s, oy, Sh1);
-                c.Poly(Sh(92 + d), s, oy, Sh2);
-                c.Poly(Sh(62 + d), s, oy, Sh3);
-                c.Poly(Sh(104 + d), s, oy, Sh4);
-                c.Poly(Sh(80 + d), s, oy, Sh5);
-                c.Poly(Sh(96 + d), s, oy, Sh6);
-            }
-            // 주먹 (뒤)
-            for (int s = -1; s <= 1; s += 2)
-            {
-                int i = s < 0 ? 0 : 1;
-                float a = 1f - Clamp((hl[i] - 230f) / 120f, 0f, 1f);
-                if (a <= 0f) continue;
-                c.Save(); c.Alpha *= a;
-                Knuckles(c, s, s * 470f, 480f + oy - hl[i], 1f);
-                c.Restore();
-            }
-            // 머리: 두건 + 가면
-            float tilt = droop * 0.12f, tu = turn;
-            c.Save();
-            c.Translate(tu * 34f, hy); c.Rotate(tilt + tu * 0.16f); c.Scale(1f - 0.1f * Mathf.Abs(tu), 1f);
-            c.Poly(Sh(80), Head0);
-            c.Poly(Sh(120), Head1);
-            c.Poly(Sh(100), Head2);
-            c.Ellipse(0f, 32f, 74f, 86f, 0f, Sh(14));
-            c.Poly(Sh(168), Mask0);
-            c.Poly(Sh(192), Mask1);
-            c.Poly(Sh(214), Mask2);
-            c.Polyline(MaskCrack, 2f, Sh(60));
-            if (phase == 2)
-            {
-                c.Polyline(P2Crack0, 2.5f, Sh(40));
-                c.Line(48f, -12f, 36f, 10f, 2.5f, Sh(40));
-                c.Polyline(P2Crack1, 2.5f, Sh(40));
-                c.Poly(Sh(24), P2Chip);
-            }
-            c.Ellipse(18f, 28f, phase == 2 ? 28f : 24f, phase == 2 ? 24f : 20f, 0f, Sh(20));
-            c.Rect(-38f, 26f, 28f, 5f, Sh(30));
-            for (int i = 0; i < 6; i++) c.Rect(-30f + i * 11f, 74f, 6f, 22f + (i % 2) * 4f, Sh(26));
-            c.Restore();
-            c.Restore();
+            if (!ExternalBodyArt) DrawBody(c);
 
             // 하단 안개로 거상이 뒤로 물러나 보이게
             c.GradientRect(0f, 250f, W, Px.FT - 250f, 1, 6,
@@ -240,16 +129,7 @@ namespace Ashen
         {
             c.Save();
             c.Translate(x, y); c.Scale(s * scale, scale);
-            c.Poly(Sh(74), Kn0);
-            c.Poly(Sh(104), Kn1);
-            for (int k = 0; k < 4; k++)
-            {
-                float yy = -70f + k * 42f, xx = -60f + k * 9f;
-                c.Poly(Sh(k % 2 == 1 ? 96 : 108), xx, yy, xx + 92f, yy - 8f, xx + 104f, yy + 30f, xx + 6f, yy + 38f);
-                c.Poly(Sh(138), xx, yy, xx + 92f, yy - 8f, xx + 88f, yy + 2f, xx + 4f, yy + 9f);
-            }
-            c.Poly(Sh(64), Kn2);
-            c.Poly(Sh(86), Kn3);
+            PartKnuckles(c, lift);
             c.Restore();
         }
 
@@ -416,14 +296,18 @@ namespace Ashen
 
         // ---------- 앞쪽 거대 주먹 ----------
 
-        void DrawFF(PolyCanvas c)
+        void DrawFF(PolyCanvas c, bool shadow, bool fist, bool overlay)
         {
             foreach (var f in ff)
             {
-                if (f.y > GY - 260f) c.Ellipse(f.x, GY + 4f, 140f, 13f, 0f, Ba(0.45f));
-                lift = -30f;
-                Knuckles(c, f.s, f.x, f.y, f.sc);
-                lift = 0f;
+                if (shadow && f.y > GY - 260f) c.Ellipse(f.x, GY + 4f, 140f, 13f, 0f, Ba(0.45f));
+                if (fist)
+                {
+                    lift = FrontFistLift;
+                    Knuckles(c, f.s, f.x, f.y, f.sc);
+                    lift = 0f;
+                }
+                if (!overlay) continue;
                 if (f.core) DrawCore(c, f.x, f.y - 96f, 17f, clock * 5f);
                 if (f.fast)
                 {

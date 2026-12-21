@@ -183,6 +183,9 @@ namespace Ashen.EditorTools
             SoundSetup.Wire(sys, player, cues, overwrite: true);
             SoundSetup.WireBoss(sys, boss, game, cues, overwrite: true);
 
+            // 부위 스프라이트를 구워 두었으면 스프라이트 리그도 붙인다 (없으면 벡터 그림 그대로)
+            ColossusRigBuilder.Build(bossGo, quiet: true);
+
             // ---------- Prefabs ----------
             // 실행 중에 만드는 메시(DontSave)는 에셋에 넣지 않는다. 다음 프레임에 PolyCanvas가 다시 붙임
             foreach (var mf in player.GetComponentsInChildren<MeshFilter>().Concat(bossGo.GetComponentsInChildren<MeshFilter>()))

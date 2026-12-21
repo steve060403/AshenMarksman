@@ -111,6 +111,14 @@ namespace Ashen
             mesh.bounds = new Bounds(Vector3.zero, new Vector3(200f, 200f, 1f));
         }
 
+        /// 에디터 스프라이트 굽기용: Begin 이후 쌓인 정점(월드 유닛)·색(선형 공간이면 선형)·삼각형을 복사
+        public void CopyGeometry(List<Vector3> v, List<Color> c, List<int> t)
+        {
+            v.AddRange(verts);
+            c.AddRange(cols);
+            t.AddRange(tris);
+        }
+
         // ---------- 변환 ----------
 
         public void Save()
