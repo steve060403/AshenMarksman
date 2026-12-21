@@ -15,6 +15,9 @@ namespace Ashen
         [Tooltip("어깨(총 회전축) 높이, 시판 px")]
         [SerializeField] float shoulderHeight = 40f;
 
+        /// true면 몸·총·대시 잔상을 벡터로 그리지 않는다 (PlayerAnimDriver의 스프라이트 그림이 켜짐). 그림자·각성 오라는 계속 그림
+        public bool ExternalBodyArt { get; set; }
+
         PlayerMotor motor;
         PlayerGun gun;
         PlayerHealth health;
@@ -84,10 +87,13 @@ namespace Ashen
 
             var c = layer;
             c.Begin();
-            foreach (var g in ghosts)
+            if (!ExternalBodyArt)
             {
-                c.Alpha = g.t * 1.6f;
-                DrawFigure(c, g.x, g.y, g.f, g.ang, 0f, false);
+                foreach (var g in ghosts)
+                {
+                    c.Alpha = g.t * 1.6f;
+                    DrawFigure(c, g.x, g.y, g.f, g.ang, 0f, false);
+                }
             }
             c.Alpha = 1f;
 
@@ -98,7 +104,7 @@ namespace Ashen
                 bool blink = Application.isPlaying && health && motor && !motor.IsDashing &&
                              (health.HurtInvulnerable || motor.IsDashInvulnerable) && Mathf.Repeat(Time.time, 0.1f) < 0.05f;
                 c.Alpha = blink ? 0.35f : 1f;
-                DrawFigure(c, x, y, face, ang, run, true);
+                if (!ExternalBodyArt) DrawFigure(c, x, y, face, ang, run, true);
                 c.Alpha = 1f;
             }
             c.End();
@@ -134,16 +140,51 @@ namespace Ashen
 
         static Color G(string hex) => Px.Hex(hex);
 
+        /// 몸을 그릴 때 필요한 값 (화면 그리기와 에디터 임시 프레임 굽기가 함께 씀)
+        public struct BodyPose
+        {
+            /// 달리기 위상 (라디안). 다리 흔들림 = sin(RunPhase)
+            public float RunPhase;
+            public bool Grounded, Dashing;
+            /// 앞으로 달리는 정도 -1..1 (망토가 뒤로 날리는 양)
+            public float Forward;
+            /// 망토·목도리 일렁임 -1..1
+            public float Wave;
+        }
+
         void DrawFigure(PolyCanvas c, float x, float y, int f, float ang, float runPh, bool withGun)
         {
-            float sw = Mathf.Sin(runPh) * (on ? 1f : 0f);
-            bool air = !on;
-            float fwd = withGun ? Px.Clamp(vx * f / 360f, -1f, 1f) : 0.3f;
-            float trail = 6f + Mathf.Max(0f, fwd) * 12f + (air ? 6f : 0f) + (dashing ? 10f : 0f);
-            float wv = Mathf.Sin(Time.time * 9f + x * 0.02f);
-
+            var p = new BodyPose
+            {
+                RunPhase = runPh,
+                Grounded = on,
+                Dashing = dashing,
+                Forward = withGun ? Px.Clamp(vx * f / 360f, -1f, 1f) : 0.3f,
+                Wave = Mathf.Sin(Time.time * 9f + x * 0.02f),
+            };
             c.Save();
             c.Translate(x, y); c.Scale(f, 1f);
+            DrawBody(c, p);
+            c.Restore();
+
+            if (!withGun) return;
+            // 총 + 팔 (월드 각도로 회전)
+            c.Save();
+            c.Translate(x, y - shoulderHeight);
+            c.Rotate(ang + (-f * kick));
+            if (f < 0) c.Scale(1f, -1f);
+            DrawGun(c, recoilPx, !magOut);
+            c.Restore();
+        }
+
+        /// 몸 (총 든 팔 제외). 원점 = 발밑, 오른쪽을 봄, 시판 px (y 아래)
+        public static void DrawBody(PolyCanvas c, in BodyPose p)
+        {
+            float sw = Mathf.Sin(p.RunPhase) * (p.Grounded ? 1f : 0f);
+            bool air = !p.Grounded;
+            float trail = 6f + Mathf.Max(0f, p.Forward) * 12f + (air ? 6f : 0f) + (p.Dashing ? 10f : 0f);
+            float wv = p.Wave;
+
             // 망토 (뒤)
             Shp(c, G("#555555"), -5, -48, -11, -45, -15 - trail, -24 + wv * 2, -12 - trail * 1.3f, -9 + wv * 3, -4, -13, 1, -40);
             ShpW(c, G("#6b6b6b"), 0f, -9, -44, -13 - trail * 0.8f, -26 + wv * 2, -10 - trail, -13 + wv * 3, -5, -15);
@@ -186,15 +227,11 @@ namespace Ashen
             c.Ellipse(5f, -56.5f, 4.6f, 6.2f, 0f, G("#161616"));
             c.Rect(6f, -58f, 1.8f, 1.3f, G("#f4f4f4"));
             c.Polyline(new[] { -4f, -66f, 2f, -68.5f, 7f, -65f }, 1.2f, new Color(1f, 1f, 1f, 0.6f));
-            c.Restore();
+        }
 
-            if (!withGun) return;
-            // 총 + 팔 (월드 각도로 회전)
-            c.Save();
-            c.Translate(x, y - shoulderHeight);
-            c.Rotate(ang + (-f * kick));
-            if (f < 0) c.Scale(1f, -1f);
-            float r = recoilPx;
+        /// 총 든 팔 + 총. 원점 = 어깨, 오른쪽(총구 방향)을 봄. r = 반동(px), withMag = 탄창 표시
+        public static void DrawGun(PolyCanvas c, float r, bool withMag)
+        {
             Shp(c, G("#cfcfcf"), -2, -4, 13 - r * 0.5f, -4, 13 - r * 0.5f, 4, -2, 5);
             Shp(c, G("#1f1f1f"), 8 - r, -3, 14 - r, -4, 14 - r, 3, 5 - r, 6);
             Shp(c, G("#141414"), 14 - r, -5, 36 - r, -5, 38 - r, -2, 38 - r, 3, 14 - r, 4);
@@ -203,12 +240,15 @@ namespace Ashen
             c.Rect(16f - r, -7.5f, 17f, 2.2f, G("#3a3a3a"));
             c.Rect(30f - r, -10f, 3f, 3f, G("#3a3a3a"));
             ShpW(c, G("#1a1a1a"), 1.2f, 20 - r, 4, 25 - r, 4, 23.5f - r, 12.5f, 18 - r, 11.5f);
-            if (!magOut) ShpW(c, G("#2a2a2a"), 1.2f, 27 - r, 4, 32 - r, 4, 33.5f - r, 13, 28.5f - r, 13.5f);
+            if (withMag) DrawMag(c, r);
             ShpW(c, G("#262626"), 1.2f, 12 - r * 0.5f, -3.8f, 19 - r, -3.8f, 20 - r, 4, 12 - r * 0.5f, 4);
             c.Line(15f - r, -4.3f, 36f - r, -4.3f, 1f, new Color(1f, 1f, 1f, 0.38f));
             c.Line(39f - r, -2.4f, 50f - r, -2.4f, 1f, new Color(1f, 1f, 1f, 0.38f));
-            c.Restore();
         }
+
+        /// 탄창만 (장전 중 빠졌다 들어감). 원점 = 어깨
+        public static void DrawMag(PolyCanvas c, float r)
+            => ShpW(c, G("#2a2a2a"), 1.2f, 27 - r, 4, 32 - r, 4, 33.5f - r, 13, 28.5f - r, 13.5f);
 
         /// 각성 오라: 붉은 방사형 빛 + 일렁이는 불꽃 9가닥 + 발밑 고리. 마지막 1초는 깜빡임
         void DrawAura(PolyCanvas c, float px, float py, float aw)

@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f583a57e42145f4a929151fc3bbceb6, type: 3}
+  m_Name: PlayerAnimSet
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.PlayerAnimSet
+  defaultShoulderHeight: 0.4
+  states:
+  - name: Idle
+    fps: 8
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: c76d99afc5434b84e9bce3972f12aaa8, type: 3}
+    - {fileID: 21300000, guid: b7311a8c71b9c4e40ae367c0a423b04b, type: 3}
+    - {fileID: 21300000, guid: 9cb628a82f1ad3f41922e4ee72b5c5b4, type: 3}
+    - {fileID: 21300000, guid: 8288d931e7ab3124584b504b7c2b74bd, type: 3}
+    - {fileID: 21300000, guid: ba0bddd91ca1fc346a740c9ddd64b658, type: 3}
+    - {fileID: 21300000, guid: 3b80f42dfead4e241a1dc161a560045d, type: 3}
+    shoulderPx:
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+  - name: Run
+    fps: 12
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: 82028cbeb2b4ac14d8f11f117ac2dd38, type: 3}
+    - {fileID: 21300000, guid: 74605e2eaed4d8247a72276ca68c2ec1, type: 3}
+    - {fileID: 21300000, guid: f690e18679ad4da41a4ece1215a09241, type: 3}
+    - {fileID: 21300000, guid: 2120ab462cb8d6d469aaef3c4f63e6b5, type: 3}
+    - {fileID: 21300000, guid: f9da453817e523244aaa563ba146d859, type: 3}
+    - {fileID: 21300000, guid: c5428b14d2f2a35419a1510c82b08de3, type: 3}
+    - {fileID: 21300000, guid: 77f6adf9f7eddcc418b54a253ffc4632, type: 3}
+    - {fileID: 21300000, guid: 86423f2cc3a0bf74c9757db31178c1cf, type: 3}
+    shoulderPx:
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+    - {x: 96.19995, y: 62.2868}
+  - name: JumpUp
+    fps: 10
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: 3490f560f2fa6ca45a65f851705f0adf, type: 3}
+    - {fileID: 21300000, guid: 9d1eba8221b1a78428a05b288e88f543, type: 3}
+    shoulderPx:
+    - {x: 90.43994, y: 62.2868}
+    - {x: 90.43994, y: 62.2868}
+  - name: Fall
+    fps: 10
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: 1cf055f835d0e364bbc76e950ef3566d, type: 3}
+    - {fileID: 21300000, guid: b814f7cfdf1fcc74f90cef178838cd5b, type: 3}
+    shoulderPx:
+    - {x: 90.43994, y: 62.2868}
+    - {x: 90.43994, y: 62.2868}
+  - name: Land
+    fps: 12
+    loop: 0
+    frames:
+    - {fileID: 21300000, guid: 744bacb8bd62e2d4bb448aaca664a7bd, type: 3}
+    - {fileID: 21300000, guid: cee8b7660e9dc944ebee1ddd903d7c2e, type: 3}
+    shoulderPx:
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+  - name: Dash
+    fps: 16
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: 53532abea5fec6d4e8cdcb7f13112e34, type: 3}
+    - {fileID: 21300000, guid: 619a3e701391a034fb9f4b3f5ea4d522, type: 3}
+    shoulderPx:
+    - {x: 120.1999, y: 62.2868}
+    - {x: 120.1999, y: 62.2868}
+  - name: Hurt
+    fps: 10
+    loop: 0
+    frames:
+    - {fileID: 21300000, guid: 78ef12abfd254fa46afd283fb46cad3f, type: 3}
+    - {fileID: 21300000, guid: f0acd4ff0014a3a49aefcbca6f32d819, type: 3}
+    - {fileID: 21300000, guid: 88223d1a9b308584b91eb6b661746cd8, type: 3}
+    shoulderPx:
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+    - {x: 67.40002, y: 62.2868}
+  - name: Death
+    fps: 8
+    loop: 0
+    frames:
+    - {fileID: 21300000, guid: fdc091ebe2f69fb439dc731604233fb2, type: 3}
+    - {fileID: 21300000, guid: abe2a24512269f144afab9474d8fe559, type: 3}
+    - {fileID: 21300000, guid: 2bcac32806d7bd24b9d7d193fc471f9c, type: 3}
+    - {fileID: 21300000, guid: ebcae7bfc5cce604eb283b481e09f8fc, type: 3}
+    shoulderPx:
+    - {x: 67.40002, y: 62.2868}
+    - {x: 101.286, y: 52.57532}
+    - {x: 125.1522, y: 16.55573}
+    - {x: 142.2869, y: -30.76733}
+  - name: Crouch
+    fps: 6
+    loop: 1
+    frames:
+    - {fileID: 21300000, guid: 7a2b0bf2117ebfc4c9ea8d73e5682d8a, type: 3}
+    - {fileID: 21300000, guid: 7efa57d4c8b3b10478f3318506b3e6e1, type: 3}
+    shoulderPx:
+    - {x: 67.40002, y: 45.6865}
+    - {x: 67.40002, y: 45.6865}

@@ -185,6 +185,8 @@ namespace Ashen.EditorTools
 
             // 부위 스프라이트를 구워 두었으면 스프라이트 리그도 붙인다 (없으면 벡터 그림 그대로)
             ColossusRigBuilder.Build(bossGo, quiet: true);
+            // 주인공 애니메이션 애셋을 만들어 두었으면 스프라이트 그림도 붙인다
+            PlayerAnimBuilder.BuildView(player, quiet: true);
 
             // ---------- Prefabs ----------
             // 실행 중에 만드는 메시(DontSave)는 에셋에 넣지 않는다. 다음 프레임에 PolyCanvas가 다시 붙임
