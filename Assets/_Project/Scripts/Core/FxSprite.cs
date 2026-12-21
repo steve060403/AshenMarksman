@@ -16,6 +16,7 @@ namespace Ashen
         Color baseColor;
         bool fade, bounce;
         float floorY, bounceY = 0.38f, bounceX = 0.55f, drag;
+        System.Action<Vector2> firstBounce;
 
         public FxSprite Setup(Sprite sprite, Vector2 pos, float angleDeg, Vector3 scale, Color color,
             float lifetime, int order)
@@ -30,6 +31,7 @@ namespace Ashen
             life = maxLife = Mathf.Max(0.001f, lifetime);
             vel = Vector2.zero; gravity = 0f; angVel = 0f;
             fade = true; bounce = false; drag = 0f;
+            firstBounce = null;
             gameObject.SetActive(true);
             return this;
         }
@@ -45,6 +47,8 @@ namespace Ashen
         public FxSprite Bounce(float floor, float keepY = 0.38f, float keepX = 0.55f) { bounce = true; floorY = floor; bounceY = keepY; bounceX = keepX; return this; }
         /// 수평 속도 감쇠 (시판 파편: vx *= exp(-2.2 dt))
         public FxSprite Drag(float k) { drag = k; return this; }
+        /// 처음 바닥에 튕길 때 한 번 호출 (탄피 소리 등). null이면 아무 일도 없음
+        public FxSprite OnFirstBounce(System.Action<Vector2> callback) { firstBounce = callback; return this; }
 
         void Update()
         {
@@ -61,6 +65,12 @@ namespace Ashen
                 vel.y *= -bounceY;
                 vel.x *= bounceX;
                 angVel *= 0.5f;
+                if (firstBounce != null)
+                {
+                    var cb = firstBounce;
+                    firstBounce = null;
+                    cb(p);
+                }
             }
             transform.position = p;
             if (angVel != 0f) transform.Rotate(0f, 0f, angVel * dt);

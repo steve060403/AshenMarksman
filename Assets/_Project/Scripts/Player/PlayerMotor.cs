@@ -27,6 +27,9 @@ namespace Ashen
         public int Facing { get; private set; } = 1;
         public Vector2 Velocity => rb.linearVelocity;
 
+        /// 효과음 등 연결용 훅 (구독자가 없어도 동작에 영향 없음)
+        public event System.Action Jumped, Dashed;
+
         void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -78,6 +81,7 @@ namespace Ashen
                     dashInvulnTimer = stats.dashInvuln;
                     dashDir = Mathf.Abs(moveX) > 0.01f ? (int)Mathf.Sign(moveX) : Facing;
                     ghostTimer = 0f;
+                    Dashed?.Invoke();
                     if (FxManager.Instance) // 시판: 뒤쪽으로 회색 먼지 8개
                         FxManager.Instance.Burst(new Vector2(transform.position.x, col.bounds.min.y + 0.04f), new Vector2(-dashDir, 0f),
                                                  8, new Color(0.47f, 0.47f, 0.47f), 0.6f, 2.2f, 0.035f, 0.55f, 2f, true, 0.5f);
@@ -90,7 +94,7 @@ namespace Ashen
                 v.x = dashDir * stats.dashSpeed;
                 // 시판: 상승 속도는 매 프레임 절반, 하강 속도는 0. 중력 없음 (대시 끝나면 vx는 Lerp로 미끄러지며 감속)
                 v.y = Mathf.Max(v.y, 0f) * 0.5f;
-                if (jumpQueued && Grounded) v.y = stats.jumpSpeed;
+                if (jumpQueued && Grounded) DoJump(ref v);
                 jumpQueued = false;
             }
             else
@@ -99,12 +103,18 @@ namespace Ashen
                 v.x = Mathf.Lerp(v.x, target, Mathf.Min(1f, dt * stats.accel));
                 v.y -= stats.gravity * dt;
 
-                if (jumpQueued && Grounded) v.y = stats.jumpSpeed;
+                if (jumpQueued && Grounded) DoJump(ref v);
                 jumpQueued = false;
             }
 
             rb.linearVelocity = v;
             lastVy = v.y;
+        }
+
+        void DoJump(ref Vector2 v)
+        {
+            v.y = stats.jumpSpeed;
+            Jumped?.Invoke();
         }
 
         bool CheckGround()

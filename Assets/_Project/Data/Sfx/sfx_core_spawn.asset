@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2a94ff2e4f56f4585aff6598365125, type: 3}
+  m_Name: sfx_core_spawn
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.SfxCue
+  clips:
+  - {fileID: 8300000, guid: 1c18988950e56c74f897eb7c6112a886, type: 3}
+  volume: 0.02
+  volumeJitter: 0
+  pitch: {x: 1, y: 1}
+  avoidRepeat: 1
+  minInterval: 0
+  maxVoices: 0
+  priority: 50
+  loop: 0
+  stereoPan: 0
+  output: {fileID: 0}

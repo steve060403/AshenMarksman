@@ -334,10 +334,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 723f815739557a54ba726b6a71f28806, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ashen.CameraShake
-  maxOffset: 0.28
-  maxAngle: 1.5
   decayPerSec: 2.2
-  frequency: 28
 --- !u!81 &228685250
 AudioListener:
   m_ObjectHideFlags: 0
@@ -1090,6 +1087,7 @@ GameObject:
   - component: {fileID: 384478524}
   - component: {fileID: 384478523}
   - component: {fileID: 384478522}
+  - component: {fileID: 384478532}
   m_Layer: 9
   m_Name: Player
   m_TagString: Untagged
@@ -1184,7 +1182,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ashen.AimCursor
   visual: {fileID: 1467136712}
-  hitPulseScale: 1.35
+  arms: []
+  marker: {fileID: 0}
+  baseGap: 0.07
+  bloomGap: 0.1
+  armLength: 0.1
+  bloomDecay: 9
 --- !u!114 &384478528
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1288,6 +1291,41 @@ Transform:
   - {fileID: 845768898}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &384478532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 384478521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e12699627596723479f1cc5fefc862f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.PlayerSfx
+  shot: {fileID: 11400000, guid: 5d6e3c236c651104db0adde204c651c3, type: 2}
+  shotAwaken: {fileID: 11400000, guid: 632f005b3a0e79f4e9aeba3423b1a3ef, type: 2}
+  shellDrop: {fileID: 0}
+  emptyClick: {fileID: 11400000, guid: 19350659cd3fdde46a4bc5864d95eb46, type: 2}
+  reloadStages:
+  - {fileID: 11400000, guid: bf6219414bfa42c4e8c94fbb4ab1399e, type: 2}
+  - {fileID: 11400000, guid: 66f30ca02c910c64cb860e7da608d40c, type: 2}
+  - {fileID: 11400000, guid: c132dda04f5602a4bbaa05aa9915fb18, type: 2}
+  - {fileID: 0}
+  quickReload: {fileID: 11400000, guid: 5b92c112f5cc93f4ebca342dd58390ea, type: 2}
+  hitByKind:
+  - kind: 0
+    cue: {fileID: 11400000, guid: 3adf915ce1087c24e9b5e7d41951d6df, type: 2}
+  - kind: 2
+    cue: {fileID: 11400000, guid: fd2d9d169e0d6ca49b7f49559e193ffa, type: 2}
+  - kind: 3
+    cue: {fileID: 11400000, guid: fd2d9d169e0d6ca49b7f49559e193ffa, type: 2}
+  hitDefault: {fileID: 11400000, guid: a8274fa4725cfc045b81fd4bf5019f5b, type: 2}
+  jump: {fileID: 11400000, guid: cfdb7c4f712c08a4eacff9a059dc9874, type: 2}
+  dash: {fileID: 11400000, guid: 3bd8b98b0ca8230469894c1f410127df, type: 2}
+  awaken: {fileID: 11400000, guid: 67440b7435768084fa819bf6671b34e5, type: 2}
+  awakenEnd: {fileID: 11400000, guid: 14b9cf230f670a248a651b8448576958, type: 2}
+  hurt: {fileID: 11400000, guid: dea3d705f5a76584aab7952e542fecf4, type: 2}
 --- !u!1 &634562484
 GameObject:
   m_ObjectHideFlags: 0
@@ -1691,6 +1729,7 @@ GameObject:
   - component: {fileID: 758802107}
   - component: {fileID: 758802106}
   - component: {fileID: 758802105}
+  - component: {fileID: 758802112}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -1723,7 +1762,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ashen.DamageNumbers
   life: 0.7
-  rise: 0.6
+  risePerSec: 0.5
 --- !u!114 &758802107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1797,6 +1836,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &758802112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 758802104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e147431b14c4e84894e396c6b0a3055, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.SoundManager
+  voiceCount: 24
+  masterVolume: 1
+  defaultOutput: {fileID: 0}
 --- !u!1 &845768897
 GameObject:
   m_ObjectHideFlags: 0

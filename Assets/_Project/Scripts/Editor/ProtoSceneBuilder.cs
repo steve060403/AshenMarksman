@@ -174,6 +174,9 @@ namespace Ashen.EditorTools
             var td = dummy.AddComponent<TrainingDummy>();
             SetArray(td, "flashTargets", new Object[] { post, dBody, arm, head });
 
+            // ---------- Sound ----------
+            SoundSetup.Wire(sys, player, SoundSetup.BuildCues(), overwrite: true);
+
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettingsFirst(ScenePath);

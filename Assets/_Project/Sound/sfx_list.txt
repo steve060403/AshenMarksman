@@ -1,0 +1,37 @@
+잿빛 표적 효과음 목록 (44100 Hz, 16-bit, 모노)
+노멀라이즈됨: 시판과 같은 음량 비율을 원하면 각 줄의 volume 값을 AudioSource 볼륨(또는 PlayOneShot의 volumeScale)에 넣으세요.
+
+sfx_shot_01~04.wav  사격 (탄피 소리 포함)  · 시판 음량 = 유니티 volume 0.29
+  sfx_shot_dry_01~04.wav  └ 사격음만
+  sfx_shell_drop_01~04.wav  └ 탄피 낙하만
+sfx_shot_awaken_01~04.wav  각성 사격  · 시판 음량 = 유니티 volume 0.50
+  sfx_shot_awaken_dry_01~04.wav  └ 사격음만
+sfx_reload_full.wav  장전 3단 전체  · 시판 음량 = 유니티 volume 0.13
+  sfx_reload_mag_out.wav  └ 탄창 빼기
+  sfx_reload_mag_in.wav  └ 탄창 끼우기
+  sfx_reload_bolt.wav  └ 노리쇠
+sfx_reload_quick.wav  즉시 장전 (각성)  · 시판 음량 = 유니티 volume 0.10
+sfx_dry_fire.wav  빈 탄창 격발  · 시판 음량 = 유니티 volume 0.02
+sfx_dash_01~03.wav  대시  · 시판 음량 = 유니티 volume 0.02
+sfx_jump_01~02.wav  점프  · 시판 음량 = 유니티 volume 0.01
+sfx_player_hurt_01~02.wav  플레이어 피격  · 시판 음량 = 유니티 volume 0.14
+sfx_awaken.wav  각성 발동  · 시판 음량 = 유니티 volume 0.67
+sfx_awaken_end.wav  각성 종료  · 시판 음량 = 유니티 volume 0.05
+sfx_hit_body_01~04.wav  몸체 명중  · 시판 음량 = 유니티 volume 0.03
+sfx_hit_weak_01~04.wav  약점 명중  · 시판 음량 = 유니티 volume 0.23
+sfx_hit_core_01~03.wav  코어 파괴  · 시판 음량 = 유니티 volume 0.24
+sfx_boss_shot_01~03.wav  보스 탄막 발사  · 시판 음량 = 유니티 volume 0.02
+sfx_core_spawn.wav  플릭 코어 등장  · 시판 음량 = 유니티 volume 0.02
+sfx_laser_charge.wav  레이저 충전 (1.4초)  · 시판 음량 = 유니티 volume 0.06
+sfx_laser_fire.wav  레이저 발사  · 시판 음량 = 유니티 volume 0.11
+sfx_boss_groggy.wav  그로기  · 시판 음량 = 유니티 volume 0.14
+sfx_rumble.wav  지면 울림  · 시판 음량 = 유니티 volume 0.26
+sfx_boss_roar.wav  포효 (2페이즈 진입)  · 시판 음량 = 유니티 volume 0.60
+sfx_slam_01~02.wav  주먹 내려찍기  · 시판 음량 = 유니티 volume 0.27
+sfx_clap.wav  손뼉  · 시판 음량 = 유니티 volume 0.24
+sfx_whoosh_01~02.wav  바람 가르는 소리  · 시판 음량 = 유니티 volume 0.02
+sfx_hatch_open.wav  미사일 발사구 개방  · 시판 음량 = 유니티 volume 0.25
+sfx_missile_launch_01~03.wav  미사일 발사  · 시판 음량 = 유니티 volume 0.06
+sfx_missile_boom_01~03.wav  미사일 폭발  · 시판 음량 = 유니티 volume 0.26
+sfx_win.wav  승리  · 시판 음량 = 유니티 volume 0.13
+sfx_lose.wav  패배  · 시판 음량 = 유니티 volume 0.07

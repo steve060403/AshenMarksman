@@ -19,9 +19,14 @@ namespace Ashen
 
         public float FloorY => floorY;
 
+        /// 탄피가 처음 바닥에 닿음 (효과음 연결용, 구독자가 없어도 무관)
+        public event System.Action<Vector2> CasingLanded;
+        System.Action<Vector2> casingLandedRelay;
+
         void Awake()
         {
             Instance = this;
+            casingLandedRelay = p => CasingLanded?.Invoke(p);
             for (int i = 0; i < prewarm; i++) Release(Create());
         }
 
@@ -68,7 +73,8 @@ namespace Ashen
                         new Color(0.23f, 0.23f, 0.23f, 1f), 1.2f, 15)
                  .Move(v, 15f, Random.Range(-1150f, 1150f))
                  .NoFade()
-                 .Bounce(floorY);
+                 .Bounce(floorY)
+                 .OnFirstBounce(casingLandedRelay);
         }
 
         public void MuzzleFlash(Vector2 pos, float angleDeg, float size, Color color)
