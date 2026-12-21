@@ -12,6 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c01fb494eecc6554a9c56d270d904d53, type: 3}
   m_Name: GunStats
   m_EditorClassIdentifier: Assembly-CSharp::Ashen.GunStatsSO
+  baseDamage: 16
+  bodyMult: 1
+  eyeMult: 4
+  flickCoreMult: 2.5
+  fistCoreMult: 11.25
+  missilePortMult: 5
+  trackingCoreMult: 0.75
   magSize: 8
   fireInterval: 0.12
   reloadTime: 1.05

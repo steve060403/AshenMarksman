@@ -19,6 +19,8 @@ namespace Ashen
     public interface IDamageable
     {
         bool IsGroggy { get; }
+        /// 방어 수치. 비어 있으면 기본값(방어력 100)
+        EnemyDefenseSO Defense { get; }
         /// 실제로 들어간 피해를 돌려준다 (무적 상태 등으로 무효면 0 → 데미지 숫자도 뜨지 않음)
         float TakeHit(in HitInfo hit);
         /// 하얗게 번쩍임. strength 0~1

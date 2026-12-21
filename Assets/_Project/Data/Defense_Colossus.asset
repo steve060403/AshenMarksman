@@ -9,13 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a91b6c9d8ae55740825e14a20dc33d3, type: 3}
-  m_Name: DamageTable
-  m_EditorClassIdentifier: Assembly-CSharp::Ashen.DamageTableSO
-  body: 8
-  eye: 32
-  flickCore: 20
-  fistCore: 90
-  missilePort: 40
-  trackingCore: 6
-  groggyMult: 2
+  m_Script: {fileID: 11500000, guid: d61cda05f6a84b136d908fe4d96ebcfb, type: 3}
+  m_Name: Defense_Colossus
+  m_EditorClassIdentifier: Assembly-CSharp::Ashen.EnemyDefenseSO
+  defense: 100
+  groggyDamageMult: 2
+  groggyParts:
+  - 0
+  - 1

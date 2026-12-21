@@ -1506,6 +1506,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 616b1ae2da0cbb14a95aa9909d20d7fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ashen.ColossusBoss
+  defense: {fileID: 11400000, guid: fd7e4e315ce58d668cddccaa7f921236, type: 2}
   bodyLayer: {fileID: 5860592850685270077}
   warnLayer: {fileID: 1664440472967184448}
   fistLayer: {fileID: 7611547591553369576}

@@ -43,7 +43,7 @@ namespace Ashen.EditorTools
             var playerStats = EnsureAsset<PlayerStatsSO>("PlayerStats");
             var gunStats = EnsureAsset<GunStatsSO>("GunStats");
             var hitFeel = EnsureAsset<HitFeelSO>("HitFeel");
-            var damage = EnsureAsset<DamageTableSO>("DamageTable");
+            var defense = EnsureAsset<EnemyDefenseSO>("Defense_Dummy"); // 기본 방어력 100 = 잿빛 거상과 같은 데미지
             var noFriction = EnsurePhysicsMaterial();
 
             // ---------- Camera ----------
@@ -86,7 +86,6 @@ namespace Ashen.EditorTools
             Set(fx, "material", mat);
             SetFloat(fx, "floorY", FloorY);
             var resolver = sys.AddComponent<HitResolver>();
-            Set(resolver, "damageTable", damage);
             SetInt(resolver, "hurtboxMask", 1 << LayerHurtbox);
             var feedback = sys.AddComponent<HitFeedback>();
             Set(feedback, "feel", hitFeel);
@@ -172,6 +171,7 @@ namespace Ashen.EditorTools
             AddHurtbox(core.gameObject, HurtboxKind.FistCore, true);
 
             var td = dummy.AddComponent<TrainingDummy>();
+            Set(td, "defense", defense);
             SetArray(td, "flashTargets", new Object[] { post, dBody, arm, head });
 
             // ---------- Sound ----------

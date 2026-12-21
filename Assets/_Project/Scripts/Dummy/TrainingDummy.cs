@@ -12,6 +12,9 @@ namespace Ashen
         [SerializeField] float wobbleSpring = 160f;
         [SerializeField] float wobbleDamping = 10f;
         [SerializeField] float dpsWindow = 3f;
+        [Tooltip("방어력. 비우면 기본값(방어력 100) = 잿빛 거상과 같은 데미지")]
+        [SerializeField] EnemyDefenseSO defense;
+        public EnemyDefenseSO Defense => defense;
 
         Color[] baseColors;
         float flashTimer, flashStrength;

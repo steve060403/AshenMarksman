@@ -27,6 +27,11 @@ namespace Ashen
         [SerializeField] PlayerHealth playerHealth;
         [SerializeField] AimCursor aimCursor;
 
+        [Header("방어")]
+        [Tooltip("방어력·그로기 배수. 비우면 기본값(방어력 100)")]
+        [SerializeField] EnemyDefenseSO defense;
+        public EnemyDefenseSO Defense => defense;
+
         /// 효과음 (종류, 길이 힌트: 레이저 충전 시간 등. 없으면 0)
         public event Action<BossSfxId, float> Sound;
         /// HP 0 → 1.6초 붕괴 연출이 끝난 순간

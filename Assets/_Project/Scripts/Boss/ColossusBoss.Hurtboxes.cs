@@ -114,7 +114,7 @@ namespace Ashen
             Physics2D.SyncTransforms();
         }
 
-        /// 맞은 부위별 처리 (시판 fire()의 hit.k 분기). 데미지는 HitResolver가 DamageTable로 계산해 넘긴다.
+        /// 맞은 부위별 처리 (시판 fire()의 hit.k 분기). 데미지는 HitResolver가 총 데미지 × 방어 배율로 계산해 넘긴다.
         float ApplyHit(in HitInfo hit)
         {
             if (dead) return 0f;

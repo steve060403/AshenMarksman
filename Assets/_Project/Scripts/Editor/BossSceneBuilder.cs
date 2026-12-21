@@ -43,7 +43,7 @@ namespace Ashen.EditorTools
             var playerStats = EnsureAsset<PlayerStatsSO>("PlayerStats");
             var gunStats = EnsureAsset<GunStatsSO>("GunStats");
             var hitFeel = EnsureAsset<HitFeelSO>("HitFeel");
-            var damage = EnsureAsset<DamageTableSO>("DamageTable");
+            var defense = EnsureAsset<EnemyDefenseSO>("Defense_Colossus"); // 기준 방어력 100
             var noFriction = EnsurePhysicsMaterial();
 
             // ---------- Camera (16:9 레터박스) ----------
@@ -96,7 +96,6 @@ namespace Ashen.EditorTools
             Set(fx, "material", mat);
             SetFloat(fx, "floorY", FloorY);
             var resolver = sys.AddComponent<HitResolver>();
-            Set(resolver, "damageTable", damage);
             SetInt(resolver, "hurtboxMask", 1 << LayerHurtbox);
             var feedback = sys.AddComponent<HitFeedback>();
             Set(feedback, "feel", hitFeel);
@@ -172,6 +171,7 @@ namespace Ashen.EditorTools
             Set(boss, "missileLayer", Layer("Missiles", bossGo.transform, 13));
             Set(boss, "bulletLayer", Layer("Bullets", bossGo.transform, 35));
             SetInt(boss, "hurtboxLayer", LayerHurtbox);
+            Set(boss, "defense", defense);
 
             // ---------- Flow / HUD / Sound ----------
             var game = sys.AddComponent<BossFightGame>();

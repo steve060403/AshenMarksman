@@ -6,6 +6,36 @@ namespace Ashen
     [CreateAssetMenu(menuName = "Ashen/Gun Stats", fileName = "GunStats")]
     public class GunStatsSO : ScriptableObject
     {
+        [Header("Damage (최종 = 기본 × 부위 배수 × 각성 배수 × 적 방어 배율)")]
+        [Tooltip("방어력 0인 적의 몸통에 한 발. 방어력 100(잿빛 거상)이면 절반")]
+        public float baseDamage = 16f;
+        [Tooltip("몸통")]
+        public float bodyMult = 1f;
+        [Tooltip("약점: 붉은 눈")]
+        public float eyeMult = 4f;
+        [Tooltip("플릭 코어 (붉은 코어 4개)")]
+        public float flickCoreMult = 2.5f;
+        [Tooltip("박힌 주먹의 붉은 코어")]
+        public float fistCoreMult = 11.25f;
+        [Tooltip("가슴 미사일 발사구")]
+        public float missilePortMult = 5f;
+        [Tooltip("트래킹 8자 코어")]
+        public float trackingCoreMult = 0.75f;
+
+        public float PartMult(HurtboxKind kind) => kind switch
+        {
+            HurtboxKind.Body => bodyMult,
+            HurtboxKind.Eye => eyeMult,
+            HurtboxKind.FlickCore => flickCoreMult,
+            HurtboxKind.FistCore => fistCoreMult,
+            HurtboxKind.MissilePort => missilePortMult,
+            HurtboxKind.TrackingCore => trackingCoreMult,
+            _ => 0f
+        };
+
+        /// 방어 적용 전 데미지
+        public float RawDamage(HurtboxKind kind, float awakenMult) => baseDamage * PartMult(kind) * awakenMult;
+
         [Header("Fire")]
         public int magSize = 8;
         public float fireInterval = 0.12f;

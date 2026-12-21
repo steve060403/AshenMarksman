@@ -8,7 +8,6 @@ namespace Ashen
     {
         public static HitResolver Instance { get; private set; }
 
-        [SerializeField] DamageTableSO damageTable;
         [SerializeField] LayerMask hurtboxMask;
 
         readonly List<Collider2D> results = new List<Collider2D>(8);
@@ -36,7 +35,8 @@ namespace Ashen
         }
 
         /// 판정 + 데미지 + 타격감. 명중하면 true.
-        public bool Shoot(Vector2 from, Vector2 point, float awakenMult, out HitInfo info)
+        /// 데미지 = 총 데미지(부위 배수·각성 포함) × 적 방어 배율(방어력·그로기)
+        public bool Shoot(Vector2 from, Vector2 point, GunStatsSO gun, float awakenMult, out HitInfo info)
         {
             info = default;
             if (!TryResolve(point, out var hb)) return false;
@@ -46,7 +46,8 @@ namespace Ashen
             info.point = point;
             Vector2 d = point - from;
             info.direction = d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.right;
-            info.damage = damageTable.Compute(hb.kind, awakenMult, hb.Owner.IsGroggy);
+            float raw = gun ? gun.RawDamage(hb.kind, awakenMult) : 0f;
+            info.damage = raw * EnemyDefenseSO.MultiplierOrDefault(hb.Owner.Defense, hb.kind, hb.Owner.IsGroggy);
             info.feedbackScale = HitFeedback.Instance ? HitFeedback.Instance.NextScale(hb) : 1f;
 
             info.damage = hb.Owner.TakeHit(info);

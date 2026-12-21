@@ -101,7 +101,7 @@ namespace Ashen
             Vector2 to = aim.WorldPoint;
 
             HitInfo info = default;
-            bool hit = HitResolver.Instance && HitResolver.Instance.Shoot(from, to, am, out info);
+            bool hit = HitResolver.Instance && HitResolver.Instance.Shoot(from, to, stats, am, out info);
 
             var fx = FxManager.Instance;
             if (!hit) to = ExtendMiss(from, to, fx);
