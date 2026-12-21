@@ -9,7 +9,8 @@ using UnityEngine;
 namespace Ashen.EditorTools
 {
     /// 메뉴 Ashen > Sound
-    ///  - Build Cues: Sound 폴더의 wav를 이름별로 묶어 SfxCue 에셋을 만든다.
+    ///  - Build Cues: Sound 폴더(하위 폴더 포함)의 wav를 이름별로 묶어 SfxCue 에셋을 만든다.
+    ///    분류: Player/Gun, Player/Action, Hit, Boss, Game. 새 큐는 소리와 같은 하위 폴더에 만든다.
     ///    sfx_shot_01~04 → sfx_shot 하나에 클립 4개. 볼륨은 sfx_list.txt의 "volume" 값 (하위 항목은 위 항목 값을 물려받음).
     ///    이미 있는 큐는 클립 목록만 갱신하고 볼륨 등 튜닝 값은 건드리지 않는다. 새 wav를 넣고 다시 누르면 된다.
     ///  - Build Cues + Wire Open Scene: 위 작업 후 열린 씬에 SoundManager/PlayerSfx를 붙이고 비어 있는 칸만 채운다.
@@ -85,13 +86,23 @@ namespace Ashen.EditorTools
                 .OrderBy(p => p, System.StringComparer.Ordinal)
                 .GroupBy(p => BaseName(Path.GetFileNameWithoutExtension(p)));
 
+            // 이미 있는 큐는 Data/Sfx 아래 어느 하위 폴더에 있든 이름으로 찾는다 (옮겨도 중복으로 만들지 않음)
+            var existing = AssetDatabase.FindAssets("t:SfxCue", new[] { CueDir })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .GroupBy(p => Path.GetFileNameWithoutExtension(p))
+                .ToDictionary(x => x.Key, x => x.First());
+
             foreach (var g in groups)
             {
                 var clips = g.Select(AssetDatabase.LoadAssetAtPath<AudioClip>).Where(c => c).ToArray();
-                string path = $"{CueDir}/{g.Key}.asset";
+                // 새 큐는 소리 파일과 같은 하위 폴더 구조로 (Sound/Boss/x.wav → Data/Sfx/Boss/x.asset)
+                string sub = Path.GetDirectoryName(g.First()).Replace('\\', '/').Substring(SoundDir.Length).TrimStart('/');
+                string path = existing.TryGetValue(g.Key, out var found) ? found
+                            : string.IsNullOrEmpty(sub) ? $"{CueDir}/{g.Key}.asset" : $"{CueDir}/{sub}/{g.Key}.asset";
                 var cue = AssetDatabase.LoadAssetAtPath<SfxCue>(path);
                 if (!cue)
                 {
+                    EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
                     cue = ScriptableObject.CreateInstance<SfxCue>();
                     cue.clips = clips;
                     if (volumes.TryGetValue(g.Key, out float v)) cue.volume = v;

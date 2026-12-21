@@ -104,6 +104,8 @@ GameObject:
   - component: {fileID: 3020152173725968860}
   - component: {fileID: 3157960377952828593}
   - component: {fileID: 742099496745053843}
+  - component: {fileID: 7612676367613159105}
+  - component: {fileID: 3807105845844522939}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -208,6 +210,36 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7612676367613159105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636752146336567657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c29cff538c195c249b69c6f2236de67b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.2D.Animation.Runtime::UnityEngine.U2D.Animation.SpriteLibrary
+  m_Library: []
+  m_SpriteLibraryAsset: {fileID: 11400000, guid: a5612dc64c967ed43acdb8281707bbde, type: 2}
+--- !u!114 &3807105845844522939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636752146336567657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8b1ae4e4e52b34ea557c1c11e076fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.2D.Animation.Runtime::UnityEngine.U2D.Animation.SpriteResolver
+  m_CategoryHash: 0
+  m_labelHash: 0
+  m_SpriteKey: 0
+  m_SpriteHash: 299847735
 --- !u!1 &3566023999535623750
 GameObject:
   m_ObjectHideFlags: 0
@@ -671,6 +703,10 @@ MonoBehaviour:
   armRenderers:
   - {fileID: 788068332170809751}
   mag: {fileID: 1935312252442477459}
+  library: {fileID: 7612676367613159105}
+  resolver: {fileID: 3807105845844522939}
+  weapon: {fileID: 11400000, guid: 36293062ed7f8ea40b143f3a1030a18e, type: 2}
+  muzzle: {fileID: 4329560026373377417}
 --- !u!1 &5942934952605107382
 GameObject:
   m_ObjectHideFlags: 0

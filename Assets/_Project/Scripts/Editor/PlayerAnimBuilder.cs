@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.U2D.Animation;
 using static Ashen.EditorTools.ProtoSceneBuilder;
 using Object = UnityEngine.Object;
 
@@ -20,10 +21,16 @@ namespace Ashen.EditorTools
     ///   처음 들어온 그림은 스프라이트(피벗 발밑 가운데, 200 px/유닛)로 설정한다. 이후 설정은 건드리지 않는다.
     ///   키 크기 기준: 지금 주인공은 약 70px(시판) = 0.7유닛 = 200 px/유닛에서 그림 140px.
     ///
+    /// 외형 교체:
+    ///   몸 스킨: Art/Player/Skins/스킨이름/상태_번호.png (기본 그림과 같은 캔버스 크기·피벗, 바뀌는 프레임만 넣어도 됨)
+    ///            → Anim/Skins/스킨이름.asset (스프라이트 라이브러리). PlayerAnimDriver.SetBodySkin으로 교체
+    ///   무기: Art/Player/Weapons/*.asset (WeaponVisualSO: 팔·총·탄창 그림, 총구 위치). PlayerAnimDriver.SetWeapon으로 교체
+    ///
     /// 메뉴가 하는 일:
     ///   1. 그림이 없는 상태는 지금 벡터 주인공으로 임시 프레임을 Placeholder/ 에 굽는다 (이미 있으면 그대로)
     ///   2. 상태별 애니메이션 클립(Anim/상태.anim)을 만들거나 갱신한다 (그림이 있으면 그림, 없으면 임시 프레임)
     ///   3. PlayerAnimSet(fps·반복·프레임별 어깨 위치)을 갱신한다. fps·반복·어깨 값은 애셋에서 고친 값을 유지
+    ///      기본 스킨과 Skins 폴더의 스킨 라이브러리, 기본 무기(DefaultGun)를 만들거나 갱신한다
     ///   4. Animator Controller가 없으면 상태·전환까지 만든다. 있으면 상태에 클립만 다시 꽂는다 (전환 수정 유지)
     ///   5. Player_Marksman 프리팹에 SpriteView(몸) + GunPivot/ArmGun(팔·총)이 없으면 만든다
     /// SpriteView 오브젝트를 끄면 원래 벡터 그림으로 돌아간다.
@@ -36,6 +43,11 @@ namespace Ashen.EditorTools
         const string ControllerPath = AnimDir + "/Player.controller";
         const string AnimSetPath = AnimDir + "/PlayerAnimSet.asset";
         const string PlayerPrefab = Root + "/Prefabs/Player_Marksman.prefab";
+        const string SkinsDir = Base + "/Skins";            // 아트: Skins/스킨이름/상태_번호.png
+        const string SkinLibDir = AnimDir + "/Skins";       // 만들어지는 스프라이트 라이브러리
+        const string DefaultSkin = "Default";
+        const string WeaponsDir = Base + "/Weapons";
+        const string DefaultWeaponPath = WeaponsDir + "/DefaultGun.asset";
         const int PlaceholderPpu = 200;
         const float ShoulderPx = 40f; // 시판 어깨 높이
 
@@ -142,9 +154,79 @@ namespace Ashen.EditorTools
             }
             EditorUtility.SetDirty(set);
 
+            BuildSkins(set);
+            BuildWeapon();
             BuildController(clips);
             AssetDatabase.SaveAssets();
         }
+
+        // ---------- 몸 스킨 (스프라이트 라이브러리) ----------
+
+        /// 2D Animation의 스프라이트 라이브러리 해시: "카테고리_라벨"의 30비트 해시
+        static int SpriteKey(string state, int frame)
+            => Animator.StringToHash($"{state}_{PlayerAnimSet.FrameLabel(frame)}") & 0x3FFFFFFF;
+
+        static string SkinPath(string skin) => $"{SkinLibDir}/{skin}.asset";
+
+        /// 기본 스킨(Default) = 애님셋 프레임. Skins/이름/ 폴더마다 스킨을 하나씩 만들고, 없는 프레임은 기본 그림으로 채운다
+        static void BuildSkins(PlayerAnimSet set)
+        {
+            Directory.CreateDirectory(SkinLibDir);
+            Directory.CreateDirectory(SkinsDir);
+            WriteLibrary(DefaultSkin, set, (state, i) => null);
+            foreach (var dir in Directory.GetDirectories(SkinsDir))
+            {
+                var skin = Path.GetFileName(dir);
+                var folder = $"{SkinsDir}/{skin}";
+                WriteLibrary(skin, set, (state, i) =>
+                {
+                    var p = $"{folder}/{state}_{PlayerAnimSet.FrameLabel(i)}.png";
+                    if (!File.Exists(p)) return null;
+                    PrepareArt(p, SpriteAlignment.BottomCenter);
+                    return AssetDatabase.LoadAssetAtPath<Sprite>(p);
+                });
+            }
+        }
+
+        static void WriteLibrary(string skin, PlayerAnimSet set, Func<string, int, Sprite> overrideFrame)
+        {
+            var lib = ScriptableObject.CreateInstance<SpriteLibraryAsset>();
+            lib.name = skin; // 복사할 때 이름도 덮어쓰므로 파일 이름과 맞춘다
+            foreach (var st in set.states)
+                for (int i = 0; i < st.frames.Length; i++)
+                {
+                    var s = overrideFrame(st.name, i) ?? st.frames[i];
+                    if (s) lib.AddCategoryLabel(s, st.name, PlayerAnimSet.FrameLabel(i));
+                }
+            var path = SkinPath(skin);
+            var existing = AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(path);
+            if (existing)
+            {
+                EditorUtility.CopySerialized(lib, existing); // GUID 유지 (프리팹·장비 데이터의 참조가 끊기지 않게)
+                EditorUtility.SetDirty(existing);
+                Object.DestroyImmediate(lib);
+            }
+            else AssetDatabase.CreateAsset(lib, path);
+        }
+
+        // ---------- 기본 무기 ----------
+
+        /// 기본 무기 외형. 없으면 만들고, 있으면 비어 있거나 임시 그림인 칸만 아트로 바꾼다 (손으로 고친 값 유지)
+        static void BuildWeapon()
+        {
+            Directory.CreateDirectory(WeaponsDir);
+            var w = AssetDatabase.LoadAssetAtPath<WeaponVisualSO>(DefaultWeaponPath);
+            if (!w)
+            {
+                w = ScriptableObject.CreateInstance<WeaponVisualSO>();
+                AssetDatabase.CreateAsset(w, DefaultWeaponPath);
+            }
+            w.arm = PickArmSprite("ArmGun", w.arm);
+            w.mag = PickArmSprite("Mag", w.mag);
+            EditorUtility.SetDirty(w);
+        }
+
+        static bool IsPlaceholder(Object o) => o && AssetDatabase.GetAssetPath(o).StartsWith(PlaceholderDir + "/", StringComparison.Ordinal);
 
         static string PlaceholderPath(string state, int i) => $"{PlaceholderDir}/{state}_{i:00}.png";
 
@@ -241,13 +323,21 @@ namespace Ashen.EditorTools
                 AssetDatabase.CreateAsset(clip, path);
             }
             clip.frameRate = Mathf.Max(1f, fps);
-            // Animator는 Body 오브젝트에 있으므로 경로 ""의 SpriteRenderer.sprite
-            var binding = EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite");
-            var keys = new List<ObjectReferenceKeyframe>();
+            // 예전 방식(그림을 직접 가리킴) 곡선이 남아 있으면 지운다
+            AnimationUtility.SetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), null);
+            // 그림 대신 "상태/프레임번호" 이름을 가리킨다 (SpriteResolver.m_SpriteHash). Animator·리졸버는 Body 오브젝트에 있음.
+            // 그래서 스프라이트 라이브러리(스킨)만 바꾸면 같은 클립으로 다른 외형이 재생된다
+            var binding = EditorCurveBinding.DiscreteCurve("", typeof(SpriteResolver), "m_SpriteHash");
+            var keys = new List<Keyframe>();
             float dt = 1f / Mathf.Max(1f, fps);
-            for (int i = 0; i < frames.Length; i++) keys.Add(new ObjectReferenceKeyframe { time = i * dt, value = frames[i] });
-            if (frames.Length > 0) keys.Add(new ObjectReferenceKeyframe { time = frames.Length * dt, value = frames[frames.Length - 1] }); // 마지막 프레임 길이
-            AnimationUtility.SetObjectReferenceCurve(clip, binding, keys.ToArray());
+            void Key(float time, int frame)
+            {
+                float v = BitConverter.Int32BitsToSingle(SpriteKey(state, frame)); // 정수 속성은 곡선에 비트 그대로 담긴다
+                keys.Add(new Keyframe(time, v) { inTangent = float.PositiveInfinity, outTangent = float.PositiveInfinity });
+            }
+            for (int i = 0; i < frames.Length; i++) Key(i * dt, i);
+            if (frames.Length > 0) Key(frames.Length * dt, frames.Length - 1); // 마지막 프레임 길이
+            AnimationUtility.SetEditorCurve(clip, binding, new AnimationCurve(keys.ToArray()));
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime = loop;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
@@ -347,16 +437,13 @@ namespace Ashen.EditorTools
             var set = AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(AnimSetPath);
             var gunPivot = player.transform.Find("GunPivot");
             var gun = player.GetComponent<PlayerGun>();
-            if (!ctrl || !set || !gunPivot || !gun)
+            var skin = AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(SkinPath(DefaultSkin));
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponVisualSO>(DefaultWeaponPath);
+            if (!ctrl || !set || !gunPivot || !gun || !skin || !weapon)
             {
-                if (!quiet) Debug.LogError("[Ashen] 컨트롤러/애님셋/GunPivot/PlayerGun 중 없는 것이 있어 SpriteView를 만들지 못했습니다.");
+                if (!quiet) Debug.LogError("[Ashen] 컨트롤러/애님셋/스킨/무기/GunPivot/PlayerGun 중 없는 것이 있어 SpriteView를 만들지 못했습니다.");
                 return false;
             }
-
-            var idle = set.Find("Idle");
-            var firstFrame = idle != null && idle.frames.Length > 0 ? idle.frames[0] : null;
-            var armSprite = LoadArmSprite("ArmGun");
-            var magSprite = LoadArmSprite("Mag");
 
             // 몸
             var view = player.transform.Find("SpriteView");
@@ -370,7 +457,12 @@ namespace Ashen.EditorTools
             bodyT = Child(visual, "Body");
             var body = Need<SpriteRenderer>(bodyT.gameObject);
             body.sortingOrder = BodyOrder;
-            if (firstFrame) body.sprite = firstFrame;
+            // 스프라이트 라이브러리(스킨) + 리졸버: 클립은 "상태/프레임번호"를 가리키고, 리졸버가 스킨에서 그림을 찾는다
+            var library = Need<SpriteLibrary>(bodyT.gameObject);
+            library.spriteLibraryAsset = skin;
+            var resolver = Need<SpriteResolver>(bodyT.gameObject);
+            resolver.SetCategoryAndLabel("Idle", PlayerAnimSet.FrameLabel(0));
+            resolver.ResolveSpriteToSpriteRenderer();
             var anim = Need<Animator>(bodyT.gameObject);
             anim.runtimeAnimatorController = ctrl;
             anim.applyRootMotion = false;
@@ -380,11 +472,13 @@ namespace Ashen.EditorTools
             var armT = Child(gunPivot, "ArmGun");
             var arm = Need<SpriteRenderer>(armT.gameObject);
             arm.sortingOrder = ArmOrder;
-            if (armSprite) arm.sprite = armSprite;
+            if (weapon.arm) arm.sprite = weapon.arm;
             var magT = Child(armT, "Mag");
             var mag = Need<SpriteRenderer>(magT.gameObject);
             mag.sortingOrder = MagOrder;
-            if (magSprite) mag.sprite = magSprite;
+            mag.sprite = weapon.mag;
+            var muzzle = gunPivot.Find("Muzzle");
+            if (muzzle) muzzle.localPosition = new Vector3(weapon.muzzle.x, weapon.muzzle.y, muzzle.localPosition.z);
             Set(gun, "gunVisual", armT);
 
             var driver = Need<PlayerAnimDriver>(view.gameObject);
@@ -395,11 +489,15 @@ namespace Ashen.EditorTools
             Set(driver, "gunPivot", gunPivot);
             SetArray(driver, "armRenderers", new Object[] { arm });
             Set(driver, "mag", mag);
+            Set(driver, "library", library);
+            Set(driver, "resolver", resolver);
+            Set(driver, "weapon", weapon);
+            if (muzzle) Set(driver, "muzzle", muzzle);
             return true;
         }
 
-        /// 팔 그림: Frames에 있으면 아트(처음이면 피벗 왼쪽 가운데로 설정), 없으면 임시 그림
-        static Sprite LoadArmSprite(string name)
+        /// 팔 그림: Frames에 있으면 아트(처음이면 피벗 왼쪽 가운데로 설정), 손으로 넣은 그림이 있으면 그대로, 아니면 임시 그림
+        static Sprite PickArmSprite(string name, Sprite current)
         {
             var artPath = $"{FramesDir}/{name}.png";
             if (File.Exists(artPath))
@@ -408,6 +506,7 @@ namespace Ashen.EditorTools
                 var s = AssetDatabase.LoadAssetAtPath<Sprite>(artPath);
                 if (s) return s;
             }
+            if (current && !IsPlaceholder(current)) return current;
             return AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderDir}/{name}.png");
         }
 
